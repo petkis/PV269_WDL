@@ -4,12 +4,14 @@ workflow OrientAssemblySlow {
     input {
         File assembly_fasta
         File reference_fasta = "gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.fasta"
+        String preset = "asm20"
     }
 
     call OrientSequences {
         input:
             assembly = assembly_fasta,
             reference = reference_fasta
+            preset = preset
     }
 
     output {
@@ -22,6 +24,7 @@ task OrientSequences {
     input {
         File assembly
         File reference
+        String preset
     }
 
     Int disk_gb = ceil(size(assembly, "GB") * 3 +
@@ -31,7 +34,7 @@ task OrientSequences {
         set -euo pipefail
 
         # Align the assembly to the reference genome
-        minimap2 -x asm20 -c --secondary=no -t 8 \
+        minimap2 -x "~{preset}" -c --secondary=no -t 8 \
             "~{reference}" "~{assembly}" > alignment.paf
 
         # Calculate strand support for each sequence

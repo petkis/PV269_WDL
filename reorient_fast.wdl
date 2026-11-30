@@ -4,11 +4,13 @@ workflow OrientAssemblyFast {
     input {
         File assembly_fasta
         File reference_fasta = "gs://gcp-public-data--broad-references/hg38/v0/Homo_sapiens_assembly38.fasta"
+        String preset = "asm20"
     }
 
     call IndexReference {
         input:
             reference = reference_fasta
+            preset = preset
     }
 
     call SplitAssembly {
@@ -39,6 +41,7 @@ workflow OrientAssemblyFast {
 task IndexReference {
     input {
         File reference
+        String preset
     }
 
     Int disk_gb = ceil(size(reference, "GB") * 3) + 20
@@ -46,7 +49,7 @@ task IndexReference {
     command <<<
         set -euo pipefail
 
-        minimap2 -x asm20 -t 8 -d ref.mmi "~{reference}"
+        minimap2 -x "~{preset}" -t 8 -d ref.mmi "~{reference}"
     >>>
 
     output {
