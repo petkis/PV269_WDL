@@ -16,17 +16,17 @@ workflow OrientAssemblyFast {
             assembly = assembly_fasta
     }
 
-    scatter (contig in SplitAssembly.contig) {
+    scatter (contig in SplitAssembly.contigs) {
         call OrientContig {
             input:
-                contig = SplitAssembly.contigs,
+                contig = contig,
                 ref_index = IndexReference.ref_index
         }
     }
 
     call MergeResults {
         input:
-            oriented_contigs = OrientContig.oriented_contigs,
+            oriented_contigs = OrientContig.oriented_contig,
             summary_lines = OrientContig.summary_line
     }
 
@@ -45,6 +45,7 @@ task IndexReference {
 
     command <<<
         set -euo pipefail
+
         minimap2 -x asm20 -t 8 -d ref.mmi "~{reference}"
     >>>
 
@@ -74,13 +75,14 @@ task SplitAssembly {
         awk '
             /^>/ {
                 if (file != "") close(file)
-                file = sprintf("contigs/%d.fa", ++n)
+                file = sprintf("contigs/%08d.fa", ++n)
             }
             file != "" { print > file }
         ' "~{assembly}"
 
         shopt -s nullglob
         contig_files=(contigs/*.fa)
+
         if [ ${#contig_files[@]} -eq 0 ]; then
             echo "Error: no sequences found in assembly" >&2
             exit 1
@@ -105,12 +107,13 @@ task OrientContig {
         File ref_index
     }
 
-    Int disk_gb = ceil(size(contig, "GB") * 3 + size(ref_index, "GB") * 1.5) + 10
+    Int disk_gb = ceil(size(contig, "GB") * 3 +
+                       size(ref_index, "GB") * 1.5) + 10
 
     command <<<
         set -euo pipefail
 
-        minimap2 -x asm20 --secondary=no -t 2 \
+        minimap2 -x asm20 -c --secondary=no -t 2 \
             "~{ref_index}" "~{contig}" > alignment.paf
 
         strand=$(awk '
@@ -135,7 +138,9 @@ task OrientContig {
             echo "$header" > oriented_contig.fa
 
             tail -n +2 "~{contig}" | tr -d '\r\n' \
-                | perl -pe '$_ = reverse; tr/ACGTRYKMSWBDHVNacgtrykmswbdhvn/TGCAYRMKSWVHDBNtgcayrmkswvhdbn/' \
+                | rev \
+                | tr 'ACGTRYKMSWBDHVNacgtrykmswbdhvn' \
+                     'TGCAYRMKSWVHDBNtgcayrmkswvhdbn' \
                 | fold -w 80 \
                 | awk '1' >> oriented_contig.fa
         else
@@ -161,7 +166,7 @@ task OrientContig {
 task MergeResults {
     input {
         Array[File] oriented_contigs
-        String summary_lines
+        Array[String] summary_lines
     }
 
     Int disk_gb = ceil(size(oriented_contigs, "GB") * 2.5) + 10
@@ -169,7 +174,11 @@ task MergeResults {
     command <<<
         set -euo pipefail
 
-        xargs -a "~{write_lines(oriented_contigs)}" cat > reoriented.fa
+        : > reoriented.fa
+
+        while IFS= read -r file; do
+            cat "$file" >> reoriented.fa
+        done < "~{write_lines(oriented_contigs)}"
 
         printf "sequence\torientation\n" > summary.tsv
         cat "~{write_lines(summary_lines)}" >> summary.tsv
