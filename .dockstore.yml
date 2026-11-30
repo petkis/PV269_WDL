@@ -6,12 +6,12 @@ workflows:
     primaryDescriptorPath: /hello_world.wdl
     topic: "Hello World WDL test"
 
-  - name: reorient-slow
+  - name: reorient-slow-petkov
     subclass: WDL
-    primaryDescriptorPath: /reorient_slow.wdl
+    primaryDescriptorPath: /reorient_slow_petkov.wdl
     topic: "Sequential assembly reorientation against a reference genome"
 
-  - name: reorient-fast
+  - name: reorient-fast-petkov
     subclass: WDL
-    primaryDescriptorPath: /reorient_fast.wdl
+    primaryDescriptorPath: /reorient_fast_petkov.wdl
     topic: "Parallel assembly reorientation against a reference genome"
