@@ -5,3 +5,8 @@ workflows:
     subclass: WDL
     primaryDescriptorPath: /hello_world.wdl
     topic: "Hello World WDL test"
+
+  - name: reorient-slow
+    subclass: WDL
+    primaryDescriptorPath: /reorient_slow.wdl
+    topic: "Sequential assembly reorientation against a reference genome"
