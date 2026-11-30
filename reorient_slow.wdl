@@ -10,7 +10,7 @@ workflow OrientAssemblySlow {
     call OrientSequences {
         input:
             assembly = assembly_fasta,
-            reference = reference_fasta
+            reference = reference_fasta,
             preset = preset
     }
 

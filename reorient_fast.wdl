@@ -9,7 +9,7 @@ workflow OrientAssemblyFast {
 
     call IndexReference {
         input:
-            reference = reference_fasta
+            reference = reference_fasta,
             preset = preset
     }
 
@@ -22,7 +22,8 @@ workflow OrientAssemblyFast {
         call OrientContig {
             input:
                 contig = contig,
-                ref_index = IndexReference.ref_index
+                ref_index = IndexReference.ref_index,
+                preset = preset
         }
     }
 
@@ -108,6 +109,7 @@ task OrientContig {
     input {
         File contig
         File ref_index
+        String preset
     }
 
     Int disk_gb = ceil(size(contig, "GB") * 3 +
@@ -116,7 +118,7 @@ task OrientContig {
     command <<<
         set -euo pipefail
 
-        minimap2 -x asm20 -c --secondary=no -t 2 \
+        minimap2 -x "~{preset}" -c --secondary=no -t 2 \
             "~{ref_index}" "~{contig}" > alignment.paf
 
         strand=$(awk '
