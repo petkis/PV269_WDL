@@ -162,8 +162,8 @@ task OrientContig {
 
     runtime {
         docker: "staphb/minimap2:2.28"
-        cpu: 2
-        memory: "16 GB"
+        cpu: 4
+        memory: "32 GB"
         disks: "local-disk ~{disk_gb} SSD"
     }
 }
