@@ -10,3 +10,8 @@ workflows:
     subclass: WDL
     primaryDescriptorPath: /reorient_slow.wdl
     topic: "Sequential assembly reorientation against a reference genome"
+
+  - name: reorient-fas
+    subclass: WDL
+    primaryDescriptorPath: /reorient_slow.wdl
+    topic: "Parralel assembly reorientation against a reference genome"
