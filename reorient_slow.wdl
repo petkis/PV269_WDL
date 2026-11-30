@@ -74,8 +74,17 @@ task OrientSequences {
         printf "sequence\torientation\n" > summary.tsv
         : > reoriented.fa
 
+        # Check if assebly is not empty
+        shopt -s nullglob
+        contig_files=(contigs/*.fa)
+
+        if [ ${#contig_files[@]} -eq 0 ]; then
+            echo "Error: no sequences found in assembly" >&2
+            exit 1
+        fi
+
         # Process sequences one at a time
-        for contig in contigs/*.fa; do
+        for contig in "${contig_files[@]}"; do
             header=$(head -n 1 "$contig")
             id=$(echo "$header" | cut -c 2- | awk '{print $1}')
             strand=${orientations[$id]:-unmapped}
